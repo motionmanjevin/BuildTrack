@@ -1,0 +1,189 @@
+/* =========================================================
+   BuildTrack - shared components for the Projects and Tasks pages
+   (section card, toolbar, buttons, forms, table, badges, modal, toast)
+
+   Load order on a page:
+     1. dashboard.css - reset, sidebar, topbar, summary cards (shared app layout)
+     2. common.css    - this file
+     3. <page>.css    - rules only that page needs
+   Colours come from the BuildTrack design document.
+   ========================================================= */
+
+:root {
+  --navy: #142b45;
+  --orange: #f28c28;
+  --button-orange: #ca5e17;   /* darker orange so white text is readable */
+  --button-orange-hover: #a94d12;
+  --bg: #f4f6f9;
+  --text: #263445;
+  --text-muted: #7b8794;
+  --border: #edf0f3;
+  --input-border: #dce1e7;
+  --success-bg: #e5f5eb; --success-text: #25834b;
+  --pending-bg: #fff0d6; --pending-text: #b7791f;
+  --info-bg: #e6efff;    --info-text: #2861a5;
+  --danger-bg: #fde8e8;  --danger-text: #c0392b;
+}
+
+/* Visible outline when moving around with the keyboard (Tab key) */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* ---------- White card holding the toolbar and table ---------- */
+.section {
+  background: #fff;
+  border-radius: 10px;
+  padding: 25px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.section-header h3 { font-size: 18px; color: var(--navy); }
+.section-header p { color: var(--text-muted); font-size: 14px; margin-top: 5px; }
+
+/* ---------- Search and filter bar ---------- */
+.toolbar { display: flex; gap: 10px; margin-bottom: 20px; }
+.toolbar input { flex: 1; }
+.toolbar select { width: 200px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font: bold 14px Arial, sans-serif;
+  cursor: pointer;
+}
+.btn-primary { background: var(--button-orange); color: #fff; }
+.btn-primary:hover { background: var(--button-orange-hover); }
+.btn-edit { background: #243b55; color: #fff; padding: 6px 12px; font-size: 13px; }
+.btn-delete { background: var(--danger-bg); color: var(--danger-text); padding: 6px 12px; font-size: 13px; }
+.btn-block { width: 100%; padding: 12px; margin-top: 10px; }
+
+/* ---------- Form fields (toolbar and modal) ---------- */
+.toolbar input, .toolbar select,
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  font: 14px Arial, sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+.toolbar input:focus, .toolbar select:focus,
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--orange);
+  outline: none;
+}
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 6px; }
+
+/* Two fields side by side (becomes one column on small screens) */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+/* Error message under a field, and the red border on the field itself */
+.error { color: var(--danger-text); font-size: 12px; margin-top: 5px; }
+.form-group .invalid { border-color: var(--danger-text); }
+
+/* ---------- Table (scrolls sideways inside its box on narrow screens) ---------- */
+.table-wrap { width: 100%; overflow-x: auto; }
+.table-wrap table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+.table-wrap th {
+  text-align: left;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 14px 16px;
+}
+.table-wrap td { padding: 16px; border-bottom: 1px solid var(--border); color: var(--text); }
+.table-wrap td:first-child, .table-wrap td.actions { white-space: nowrap; }
+.table-wrap td.actions .btn + .btn { margin-left: 8px; }
+.table-wrap td.empty { text-align: center; color: var(--text-muted); padding: 30px; }
+
+/* ---------- Status badges (pill shape) ---------- */
+.badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.badge-success { background: var(--success-bg); color: var(--success-text); }
+.badge-pending { background: var(--pending-bg); color: var(--pending-text); }
+.badge-info    { background: var(--info-bg);    color: var(--info-text); }
+.badge-danger  { background: var(--danger-bg);  color: var(--danger-text); }
+
+/* ---------- Modal (centred pop-up form) ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 25, 41, 0.6);
+  display: none;            /* hidden until JS adds the "open" class */
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  z-index: 100;
+}
+.overlay.open { display: flex; }
+
+.modal {
+  background: #fff;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 10px;
+  padding: 25px;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-header h3 { color: var(--navy); font-size: 18px; }
+.close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted); }
+
+/* ---------- Toast message ---------- */
+.toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 6px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: 0.3s;
+  pointer-events: none;
+  z-index: 200;
+}
+.toast.show { opacity: 1; transform: none; }
+
+/* =========================================================
+   Responsive rules for these components.
+   (1100px, 768px and 480px layout changes for the sidebar and
+   summary cards are already in dashboard.css.)
+   ========================================================= */
+@media (max-width: 768px) {
+  .section-header { flex-direction: column; align-items: flex-start; }
+  .section-header .btn { width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .toolbar { flex-direction: column; }
+  .toolbar select { width: 100%; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (max-width: 480px) {
+  .section, .modal { padding: 18px; }
+  .toast { left: 15px; right: 15px; bottom: 15px; }
+}
