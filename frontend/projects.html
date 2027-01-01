@@ -1,16 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BuildTrack | Projects</title>
+    <!-- App layout (sidebar, topbar, summary cards), then shared components, then this page -->
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/projects.css">
 </head>
 <body>
 
 <div class="dashboard-container">
 
+    <!-- SIDEBAR (same as dashboard.html) -->
     <aside class="sidebar">
         <h2 class="logo">Build<span>Track</span></h2>
         <p class="menu-title">MAIN MENU</p>
@@ -19,7 +22,7 @@
             <a href="dashboard.html">Dashboard</a>
             <a href="inventory.html">Inventory</a>
             <a href="stock-alerts.html">Stock Alerts</a>
-            <a href="projects.html" class="active">Projects</a>
+            <a href="projects.html" class="active" aria-current="page">Projects</a>
             <a href="tasks.html">Tasks</a>
             <a href="material-allocation.html">Material Allocation</a>
             <a href="suppliers.html">Suppliers</a>
@@ -30,11 +33,11 @@
             <a href="#">Settings</a>
             <a href="user-management.html">User Management</a>
             <a href="profile.html">Profile & Settings</a>
-            
             <a href="index.html">Logout</a>
         </div>
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <header class="topbar">
@@ -52,51 +55,43 @@
             </div>
         </header>
 
-        <section class="project-summary">
-
+        <!-- SUMMARY CARDS (numbers are filled in by projects.js) -->
+        <section class="summary-cards three">
             <div class="summary-card">
                 <p>Total Projects</p>
-                <h2>12</h2>
+                <h2 id="totalCount">0</h2>
             </div>
-
             <div class="summary-card">
                 <p>Active Projects</p>
-                <h2>08</h2>
+                <h2 id="activeCount">0</h2>
             </div>
-
             <div class="summary-card">
                 <p>Completed Projects</p>
-                <h2>04</h2>
+                <h2 id="completedCount">0</h2>
             </div>
-
         </section>
 
-        <section class="projects-section">
-
-            <div class="section-heading">
+        <!-- PROJECTS TABLE -->
+        <section class="section">
+            <div class="section-header">
                 <div>
                     <h3>All Projects</h3>
                     <p>View and manage your construction projects.</p>
                 </div>
-
-                <button class="add-button" id="addProjectBtn">
-                    + Add Project
-                </button>
+                <button type="button" class="btn btn-primary" id="addBtn">+ Add Project</button>
             </div>
 
-            <div class="project-tools">
-                <input type="search" id="projectSearch"
-                    placeholder="Search projects...">
-
-                <select id="projectFilter">
+            <div class="toolbar">
+                <input type="search" id="search" placeholder="Search by name or location..." aria-label="Search projects">
+                <select id="statusFilter" aria-label="Filter by status">
                     <option value="">All Statuses</option>
-                    <option>Planning</option>
                     <option>In Progress</option>
                     <option>Completed</option>
+                    <option>On Hold</option>
                 </select>
             </div>
 
-            <div class="table-container">
+            <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
@@ -107,96 +102,79 @@
                             <th>Deadline</th>
                             <th>Progress</th>
                             <th>Status</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-
-                    <tbody id="projectTable">
-
-                        <tr>
-                            <td>PRJ001</td>
-                            <td>Residential Building</td>
-                            <td>Kumasi</td>
-                            <td>2026-01-10</td>
-                            <td>2026-12-20</td>
-                            <td>75%</td>
-                            <td><span class="status progress">In Progress</span></td>
-                            <td><button class="edit-button">Edit</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>PRJ002</td>
-                            <td>Commercial Complex</td>
-                            <td>Accra</td>
-                            <td>2026-02-15</td>
-                            <td>2026-11-30</td>
-                            <td>50%</td>
-                            <td><span class="status progress">In Progress</span></td>
-                            <td><button class="edit-button">Edit</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>PRJ003</td>
-                            <td>Road Construction</td>
-                            <td>Sunyani</td>
-                            <td>2026-03-01</td>
-                            <td>2026-10-30</td>
-                            <td>100%</td>
-                            <td><span class="status completed">Completed</span></td>
-                            <td><button class="edit-button">Edit</button></td>
-                        </tr>
-
-                    </tbody>
+                    <!-- Rows are drawn by projects.js from localStorage -->
+                    <tbody id="tableBody"></tbody>
                 </table>
             </div>
-
         </section>
 
-<div class="modal" id="projectModal">
-    <div class="modal-content">
+    </main>
+</div>
 
-        <div class="modal-heading">
-            <h3>Add New Project</h3>
-            <button type="button" id="closeProjectModal">&times;</button>
+<!-- ADD / EDIT PROJECT MODAL -->
+<div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle">Add Project</h3>
+            <button type="button" class="close-btn" aria-label="Close">&times;</button>
         </div>
 
-        <form id="projectForm">
+        <!-- novalidate: our JS shows the error messages instead of the browser's pop-ups -->
+        <form id="projectForm" novalidate>
+            <div class="form-group">
+                <label for="name">Project Name</label>
+                <input type="text" id="name" maxlength="80" placeholder="e.g. Adum Office Complex">
+                <p class="error" aria-live="polite"></p>
+            </div>
 
-            <label>Project Name</label>
-            <input type="text" id="projectName" required>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" maxlength="60" placeholder="e.g. Kumasi">
+                <p class="error" aria-live="polite"></p>
+            </div>
 
-            <label>Location</label>
-            <input type="text" id="projectLocation" required>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start">Start Date</label>
+                    <input type="date" id="start">
+                    <p class="error" aria-live="polite"></p>
+                </div>
+                <div class="form-group">
+                    <label for="deadline">Deadline</label>
+                    <input type="date" id="deadline">
+                    <p class="error" aria-live="polite"></p>
+                </div>
+            </div>
 
-            <label>Start Date</label>
-            <input type="date" id="startDate" required>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="progress">Progress (%)</label>
+                    <input type="number" id="progress" min="0" max="100" step="1" value="0">
+                    <p class="error" aria-live="polite"></p>
+                </div>
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                        <option>On Hold</option>
+                    </select>
+                    <p class="error" aria-live="polite"></p>
+                </div>
+            </div>
 
-            <label>Deadline</label>
-          <input
-    type="search"
-    id="projectSearch"
-    placeholder="Search projects..."
->
-
-<select id="projectFilter">
-    <option value="">All Statuses</option>
-    <option>Planning</option>
-    <option>In Progress</option>
-    <option>Completed</option>
-</select>
-
-            <button type="submit" class="add-button">
-                Save Project
-            </button>
-
+            <button type="submit" class="btn btn-primary btn-block">Save Project</button>
         </form>
     </div>
 </div>
 
-    </main>
+<div class="toast" id="toast" role="status"></div>
 
-</div>
-
+<!-- common.js must come first: projects.js uses its helpers -->
+<script src="js/common.js"></script>
 <script src="js/projects.js"></script>
 </body>
 </html>
